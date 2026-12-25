@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 # Build results/recall.json + recall.html (self-contained heatmap viewer) from results/recall.csv
 import csv, json, os
+from recall_page import recall_head
+
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 rows = []
 for r in csv.DictReader(open(os.path.join(BASE, 'results/recall.csv'))):
@@ -14,10 +16,11 @@ for r in csv.DictReader(open(os.path.join(BASE, 'results/recall.csv'))):
 data = json.dumps(rows, separators=(',', ':'))
 json.dump(rows, open(os.path.join(BASE, 'results/recall.json'), 'w'), separators=(',', ':'))
 
-HTML = r'''<!doctype html><html lang=en><head><meta charset=utf-8>
-<meta name=viewport content="width=device-width, initial-scale=1">
-<title>QBit recall heatmap</title>
-<style>
+HTML = recall_head(
+    'recall', 'QBit Recall by Bit Depth and Dimensions',
+    'Explore how bit depth, dimensions and rotation affect vector search recall and storage for CLIP, Nomic and SigLIP 2 photo embeddings in ClickHouse.',
+    'QBit recall@100 heatmap for rotated Int8 SigLIP 2 embeddings on a sample of 10 million photos.',
+) + r'''<style>
   body { background:#111; color:#ddd; font:16px system-ui,-apple-system,sans-serif; margin:0; padding:1em 1.2em; }
   a { color:#ff0; }
   h1 { font-size:19px; color:#ff0; margin:.2em 0 .1em; }
@@ -60,7 +63,8 @@ HTML = r'''<!doctype html><html lang=en><head><meta charset=utf-8>
   .foot a { color:#ff0; }
 </style></head><body>
 <h1>QBit representation recall &mdash; bits &times; dims heatmap</h1>
-<div class=sub><a href="index.html">&#8592; Embeddings Explorer</a> &middot; per-dataset random sample (selectable), 20 random queries, exact-cosine ground truth. Green = 1.0, red = 0.0.</div>
+<div class=sub><a href="./">&#8592; Embeddings Explorer</a> &middot; <a href="recall_codecs.html">Codec recall &#8599;</a> &middot; <a href="recall_ivf.html">IVF recall &#8599;</a><br>
+Per-dataset random sample (selectable), 20 random queries, exact-cosine ground truth. Green = 1.0, red = 0.0.</div>
 <div class=ctl>
   <div><label>sample</label><span id=sw-sa></span></div>
   <div><label>dataset</label><span id=sw-ds></span></div>

@@ -7,6 +7,8 @@
 # switch, because the codec reps have no bit-plane or dim truncation -- their knobs are k and the
 # candidate over-fetch, exactly the two chips the Explorer shows.
 import csv, json, os
+from recall_page import recall_head
+
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 rows = []
 for r in csv.DictReader(open(os.path.join(BASE, 'results/recall_codecs.csv'))):
@@ -19,10 +21,11 @@ for r in csv.DictReader(open(os.path.join(BASE, 'results/recall_codecs.csv'))):
 data = json.dumps(rows, separators=(',', ':'))
 json.dump(rows, open(os.path.join(BASE, 'results/recall_codecs.json'), 'w'), separators=(',', ':'))
 
-HTML = r'''<!doctype html><html lang=en><head><meta charset=utf-8>
-<meta name=viewport content="width=device-width, initial-scale=1">
-<title>Quantized codec recall</title>
-<style>
+HTML = recall_head(
+    'recall_codecs', 'RaBitQ vs. TurboQuant – Vector Search Recall',
+    'Compare RaBitQ and TurboQuant in ClickHouse. See how candidate count affects recall across photo, web and Hacker News embeddings on samples of about 100,000 items.',
+    'Recall@100 for RaBitQ and TurboQuant across seven embedding datasets and three candidate multipliers.',
+) + r'''<style>
   body { background:#111; color:#ddd; font:16px system-ui,-apple-system,sans-serif; margin:0; padding:1em 1.2em; }
   a { color:#ff0; }
   h1 { font-size:19px; color:#ff0; margin:.2em 0 .1em; }
@@ -55,7 +58,7 @@ HTML = r'''<!doctype html><html lang=en><head><meta charset=utf-8>
   .warn { color:#ff7043; font-size:13px; margin-top:.8em; }
 </style></head><body>
 <h1>Quantized codec recall &mdash; RaBitQ vs TurboQuant</h1>
-<div class=sub><a href="index.html">&#8592; Embeddings Explorer</a> &middot; <a href="recall.html">QBit recall &#8599;</a><br>
+<div class=sub><a href="./">&#8592; Embeddings Explorer</a> &middot; <a href="recall.html">QBit recall &#8599;</a> &middot; <a href="recall_ivf.html">IVF recall &#8599;</a><br>
 Brute-force two-stage search over an <code>Array(BFloat16) CODEC(Quantized(&hellip;))</code> column: scan the
 quantized codes, keep k&nbsp;&times;&nbsp;multiplier candidates, then rescore those against the full-precision
 vectors. Measured against exact-cosine ground truth on a ~100k-row pool (deduplicated by vector), 100 random

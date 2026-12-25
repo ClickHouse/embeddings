@@ -4,6 +4,15 @@ Datasets, pipelines, and an interactive explorer for large-scale image/text embe
 built on ClickHouse. Companion in spirit to [adsb.exposed](https://github.com/ClickHouse/adsb.exposed)
 and [reversedns.space](https://github.com/ClickHouse/reversedns.space).
 
+Explore [99 million Flickr photos in UMAP](https://embeddings.info/#proj=UMAP&z=1&x=2764046336&y=2319450112),
+[Hacker News topics](https://embeddings.info/#corpus=hn&proj=UMAP&mode=words&z=2&x=922746880&y=3334471680), or
+[web page screenshots](https://embeddings.info/#corpus=web&proj=UMAP&mode=thumbs).
+Click a point to find similar items. The address bar tracks your view so you can share it.
+
+Compare vector search recall in the interactive benchmarks for [QBit precision and dimensions](https://embeddings.info/recall.html),
+[RaBitQ vs. TurboQuant](https://embeddings.info/recall_codecs.html), and
+[IVF on 99 million photos](https://embeddings.info/recall_ivf.html).
+
 <img width="1325" height="971" alt="Screenshot_20260718_225129" src="https://github.com/user-attachments/assets/58de543d-aa71-41f5-872a-5d8202c5e420" />
 <img width="1325" height="971" alt="Screenshot_20260718_212238" src="https://github.com/user-attachments/assets/a3eb925f-0596-47e8-9c9b-9b2a7fd477ad" />
 <img width="1337" height="972" alt="Screenshot_20260718_030041" src="https://github.com/user-attachments/assets/134a2bd6-f8d4-4528-b8e3-2fa4ffd63a07" />

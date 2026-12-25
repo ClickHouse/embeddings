@@ -6,6 +6,8 @@
 # the full table, not the ~100k pools the codec page uses, so the numbers must not sit side by side.
 # Grid: nprobe (rows) x multiplier (columns), with k on a switch.
 import csv, json, os
+from recall_page import recall_head
+
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 rows = []
 for r in csv.DictReader(open(os.path.join(BASE, 'results/recall_ivf.csv'))):
@@ -17,10 +19,11 @@ data = json.dumps(rows, separators=(',', ':'))
 json.dump(rows, open(os.path.join(BASE, 'results/recall_ivf.json'), 'w'), separators=(',', ':'))
 nc, tr = rows[0]['nc'], rows[0]['tr']
 
-HTML = r'''<!doctype html><html lang=en><head><meta charset=utf-8>
-<meta name=viewport content="width=device-width, initial-scale=1">
-<title>IVF recall</title>
-<style>
+HTML = recall_head(
+    'recall_ivf', 'IVF Search Recall on 99 Million Photo Embeddings',
+    'See how the number of clusters searched and candidates rescored affects IVF recall and rows read across 99 million SigLIP 2 photo embeddings in ClickHouse.',
+    'IVF recall@100 for different cluster counts and candidate multipliers on 99 million photos.',
+) + r'''<style>
   body { background:#111; color:#ddd; font:16px system-ui,-apple-system,sans-serif; margin:0; padding:1em 1.2em; }
   a { color:#ff0; }
   h1 { font-size:19px; color:#ff0; margin:.2em 0 .1em; }
@@ -49,7 +52,7 @@ HTML = r'''<!doctype html><html lang=en><head><meta charset=utf-8>
   .warn { color:#ff7043; font-size:13px; margin-top:.8em; }
 </style></head><body>
 <h1>IVF recall &mdash; Photos / siglip2</h1>
-<div class=sub><a href="index.html">&#8592; Embeddings Explorer</a> &middot; <a href="recall_codecs.html">Codec recall &#8599;</a> &middot; <a href="recall.html">QBit recall &#8599;</a><br>
+<div class=sub><a href="./">&#8592; Embeddings Explorer</a> &middot; <a href="recall_codecs.html">Codec recall &#8599;</a> &middot; <a href="recall.html">QBit recall &#8599;</a><br>
 IVF over the full __TR__M-row table: find the <i>nprobe</i> centroids (of __NC__) nearest the query, then scan only
 their clusters' RaBitQ codes, keep k&nbsp;&times;&nbsp;multiplier candidates and rescore them against the
 full-precision vectors. Centroids are found through their HNSW index, as in the Explorer. That index leaves ~2.5%
