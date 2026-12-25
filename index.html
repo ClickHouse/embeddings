@@ -2,10 +2,48 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>Embeddings Explorer — ClickHouse</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Embeddings Explorer – Image and Text Maps | ClickHouse</title>
+<meta name="description" content="Explore 99 million photos, Hacker News comments and web pages on interactive embedding maps. Find similar items and compare embedding models in ClickHouse.">
+<meta name="robots" content="max-image-preview:large">
+<link rel="canonical" href="https://embeddings.info/">
+<link rel="icon" type="image/png" sizes="96x96" href="favicon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Embeddings.info">
+<meta property="og:url" content="https://embeddings.info/">
+<meta property="og:title" content="Embeddings Explorer – 99 million photos on one map">
+<meta property="og:description" content="Zoom into a cluster, pick a photo and find its nearest neighbors. Switch to Hacker News or the web to explore text embeddings in 2D and 3D.">
+<meta property="og:image" content="https://embeddings.info/social/explorer.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Embeddings Explorer by ClickHouse. A colorful UMAP projection of 99 million photos embedded with SigLIP 2.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Embeddings Explorer – 99 million photos on one map">
+<meta name="twitter:description" content="Zoom into a cluster, pick a photo and find its nearest neighbors. Switch to Hacker News or the web to explore text embeddings in 2D and 3D.">
+<meta name="twitter:image" content="https://embeddings.info/social/explorer.jpg">
+<meta name="twitter:image:alt" content="Embeddings Explorer by ClickHouse. A colorful UMAP projection of 99 million photos embedded with SigLIP 2.">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "Embeddings.info",
+  "url": "https://embeddings.info/",
+  "mainEntity": {
+    "@type": "WebApplication",
+    "name": "Embeddings Explorer",
+    "url": "https://embeddings.info/",
+    "image": "https://embeddings.info/social/explorer.jpg",
+    "description": "Interactive maps of image and text embeddings with nearest neighbor search and vector recall benchmarks powered by ClickHouse.",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "Any",
+    "isAccessibleForFree": true,
+    "author": { "@type": "Person", "name": "Alexey Milovidov" },
+    "publisher": { "@type": "Organization", "name": "ClickHouse", "url": "https://clickhouse.com/" }
+  }
+}
+</script>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
     html, body { margin: 0; height: 100%; background: #000; color: #eee;
         font-family: system-ui, sans-serif; overflow: hidden; }
@@ -66,10 +104,18 @@
         text-align: center; font-family: sans-serif; font-size: 14pt; color: #000; text-decoration: none;
         background: linear-gradient(90deg, #fff 0%, #fff 15%, #ff0 50%, #fff 85%, #fff 100%); }
     #proud:hover { background: linear-gradient(90deg, #ff0 0%, #ff0 15%, #fff 50%, #ff0 85%, #ff0 100%); }
-    #panel #proud b { color: #000; }   /* out-specify #panel b (yellow) so "ClickHouse" stays black on the gradient */
-    #panel b { color: #ff0; }
+    #panel h1 { margin: 0; font-size: inherit; color: #ff0; }
+    #panel:has(#guide[open]) { z-index: 1005; }  /* keep the guide above an open results panel */
+    #guide summary { cursor: pointer; color: #90caf9; }
+    #guide section { position: absolute; top: 100%; left: .6em; width: min(32em, 96vw); box-sizing: border-box;
+        max-height: calc(100dvh - 100% - .6em); overflow: auto; padding: 1em; line-height: 1.5;
+        background: #181818; border: 1px solid #555; box-shadow: 0 5px 18px #000; }
+    #guide h2 { margin: 0; font-size: 1.1em; color: #ff0; }
+    #guide p { margin: .6em 0; }
     .grp { display: flex; gap: .15em; align-items: center; }
     .grp label { color: #999; margin-right: .25em; }
+    #panel .grp { max-width: 100%; }
+    #panel .grp > span { display: flex; position: relative; overflow-x: auto; scrollbar-width: thin; white-space: nowrap; }
     .opt { padding: .2em .5em; background: #333; border: 1px solid #000; cursor: pointer; user-select: none; }
     .opt:hover { background: #ff0; color: #000; }
     .opt.sel { background: #fff; color: #000; }
@@ -181,12 +227,41 @@
     #tagcloud .t { display: inline-block; margin: 0 .3em; white-space: nowrap; color: #fff; }
     #tagcloud .t.hl { text-decoration: underline; text-underline-offset: 2px; }   /* image hover -> its tags */
 </style>
+<noscript>
+    <style>
+        #panel .grp, #status, #zoom { display: none; }
+        #map { background: url(social/explorer.jpg) center / contain no-repeat; }
+    </style>
+</noscript>
 </head>
 <body>
 <div id="map"></div>
 <div id="panel">
     <a id="proud" href="https://github.com/ClickHouse/ClickHouse" target="_blank" rel="noopener">Proudly made with <b>ClickHouse</b> open-source database</a>
-    <b>Embeddings Explorer</b>
+    <h1>Embeddings Explorer</h1>
+    <details id="guide">
+        <summary>Guide</summary>
+        <section>
+            <h2>Explore image and text embeddings</h2>
+            <p>Each point represents a photo, a Hacker News comment or a web page.
+                An embedding model converts each item into a list of numbers so you can search by similarity.</p>
+            <p>Try <b>UMAP</b> to see clusters among 99 million Flickr photos from YFCC100M.
+                Zoom in and click a point to find similar photos. Switch between SigLIP 2, CLIP and Nomic
+                to see how the results change, or choose <b>UMAP 3D</b> and drag to rotate the map.</p>
+            <p>Choose <b>HackerNews</b> and <b>words</b> to explore topics, or <b>Web</b> to compare
+                embeddings of page text and screenshots. Copy the address to share your view.</p>
+            <h2>Vector search benchmarks</h2>
+            <p>Recall measures how many of the exact nearest neighbors a search finds.
+                Compare the effects of compression and indexing in ClickHouse.</p>
+            <nav aria-label="Recall benchmarks">
+                <a href="recall.html">QBit precision and dimensions</a><br>
+                <a href="recall_codecs.html">RaBitQ vs. TurboQuant</a><br>
+                <a href="recall_ivf.html">IVF search on 99 million photos</a>
+            </nav>
+            <p><a href="https://github.com/ClickHouse/embeddings">Source code and dataset documentation</a></p>
+        </section>
+    </details>
+    <noscript>Enable JavaScript for the interactive map. Open the guide for datasets and benchmarks.</noscript>
     <div class="grp"><label>corpus</label><span id="corpora"></span></div>
     <div class="grp mapctl"><label>model</label><span id="datasets"></span></div>
     <div class="grp mapctl" id="modes-grp"><label>mode</label><span id="modes"></span></div>
@@ -223,6 +298,7 @@
     <span class="sp btn" id="sql-copy">copy</span><span class="x" id="sql-close">&#10005;</span></header><pre id="sql-pre"></pre></div>
 
 <div id="error"></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 /// ---- Config ----
 const HOST = 'https://hvdvsqo23t.us-east-2.aws.clickhouse-staging.com:8443';
@@ -1842,6 +1918,11 @@ const clampPanelW = w => Math.round(Math.max(120, Math.min(innerWidth - 32, w)))
 })();
 
 /// ---- Switchers ----
+function centerSelection(el) {
+    if (el.scrollWidth <= el.clientWidth) return;
+    const selected = el.querySelector('.sel');
+    if (selected) el.scrollLeft = selected.offsetLeft + (selected.offsetWidth - el.clientWidth) / 2;
+}
 function buildSwitch(elemId, keys, current, onPick) {
     const el = document.getElementById(elemId); el.innerHTML = '';
     keys.forEach(k => {
@@ -1883,6 +1964,7 @@ function buildModelSwitch() {
         else resetView();
         updateURL();
     });
+    centerSelection(document.getElementById('datasets'));
 }
 function buildModeSwitch() {
     buildSwitch('modes', C().modes, mode, k => {
@@ -2328,8 +2410,11 @@ function offsetControls() {
 }
 offsetControls();
 addEventListener('resize', () => { offsetControls(); if (reportActive) fitPanelWidth(); });
+const guide = document.getElementById('guide');
+addEventListener('pointerdown', e => { if (guide.open && !guide.contains(e.target)) guide.open = false; });
 addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
+    if (guide.open) { guide.open = false; guide.querySelector('summary').focus(); return; }
     if (sqlOpen()) hideSQL();                /// popup first, so Esc doesn't also close the report under it
     else if (reportActive) hideReport();
 });   /// Esc closes the top-K panel
@@ -2358,7 +2443,9 @@ function updateURL() {
     lastSig = sig;
 }
 function selectSwitch(id, value) {   /// reflect a value in an already-built switch (no rebuild)
-    for (const c of document.getElementById(id).children) c.classList.toggle('sel', c.textContent === value);
+    const el = document.getElementById(id);
+    for (const c of el.children) c.classList.toggle('sel', c.textContent === value);
+    centerSelection(el);
 }
 /// re-apply the full state from a URL hash — for Back/Forward. restoring=true so nested updateURL() calls replace.
 function applyState(urlp) {

@@ -1,6 +1,25 @@
 <!doctype html><html lang=en><head><meta charset=utf-8>
 <meta name=viewport content="width=device-width, initial-scale=1">
-<title>IVF recall</title>
+<title>IVF Search Recall on 99 Million Photo Embeddings | Embeddings.info</title>
+<meta name="description" content="See how the number of clusters searched and candidates rescored affects IVF recall and rows read across 99 million SigLIP 2 photo embeddings in ClickHouse.">
+<meta name="robots" content="max-image-preview:large">
+<link rel="canonical" href="https://embeddings.info/recall_ivf.html">
+<link rel="icon" type="image/png" sizes="96x96" href="favicon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Embeddings.info">
+<meta property="og:url" content="https://embeddings.info/recall_ivf.html">
+<meta property="og:title" content="IVF Search Recall on 99 Million Photo Embeddings">
+<meta property="og:description" content="See how the number of clusters searched and candidates rescored affects IVF recall and rows read across 99 million SigLIP 2 photo embeddings in ClickHouse.">
+<meta property="og:image" content="https://embeddings.info/social/recall_ivf.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="IVF recall@100 for different cluster counts and candidate multipliers on 99 million photos.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="IVF Search Recall on 99 Million Photo Embeddings">
+<meta name="twitter:description" content="See how the number of clusters searched and candidates rescored affects IVF recall and rows read across 99 million SigLIP 2 photo embeddings in ClickHouse.">
+<meta name="twitter:image" content="https://embeddings.info/social/recall_ivf.jpg">
+<meta name="twitter:image:alt" content="IVF recall@100 for different cluster counts and candidate multipliers on 99 million photos.">
 <style>
   body { background:#111; color:#ddd; font:16px system-ui,-apple-system,sans-serif; margin:0; padding:1em 1.2em; }
   a { color:#ff0; }
@@ -30,7 +49,7 @@
   .warn { color:#ff7043; font-size:13px; margin-top:.8em; }
 </style></head><body>
 <h1>IVF recall &mdash; Photos / siglip2</h1>
-<div class=sub><a href="index.html">&#8592; Embeddings Explorer</a> &middot; <a href="recall_codecs.html">Codec recall &#8599;</a> &middot; <a href="recall.html">QBit recall &#8599;</a><br>
+<div class=sub><a href="./">&#8592; Embeddings Explorer</a> &middot; <a href="recall_codecs.html">Codec recall &#8599;</a> &middot; <a href="recall.html">QBit recall &#8599;</a><br>
 IVF over the full 99.2M-row table: find the <i>nprobe</i> centroids (of 16,384) nearest the query, then scan only
 their clusters' RaBitQ codes, keep k&nbsp;&times;&nbsp;multiplier candidates and rescore them against the
 full-precision vectors. Centroids are found through their HNSW index, as in the Explorer. That index leaves ~2.5%

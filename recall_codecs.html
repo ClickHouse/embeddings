@@ -1,6 +1,25 @@
 <!doctype html><html lang=en><head><meta charset=utf-8>
 <meta name=viewport content="width=device-width, initial-scale=1">
-<title>Quantized codec recall</title>
+<title>RaBitQ vs. TurboQuant – Vector Search Recall | Embeddings.info</title>
+<meta name="description" content="Compare RaBitQ and TurboQuant in ClickHouse. See how candidate count affects recall across photo, web and Hacker News embeddings on samples of about 100,000 items.">
+<meta name="robots" content="max-image-preview:large">
+<link rel="canonical" href="https://embeddings.info/recall_codecs.html">
+<link rel="icon" type="image/png" sizes="96x96" href="favicon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Embeddings.info">
+<meta property="og:url" content="https://embeddings.info/recall_codecs.html">
+<meta property="og:title" content="RaBitQ vs. TurboQuant – Vector Search Recall">
+<meta property="og:description" content="Compare RaBitQ and TurboQuant in ClickHouse. See how candidate count affects recall across photo, web and Hacker News embeddings on samples of about 100,000 items.">
+<meta property="og:image" content="https://embeddings.info/social/recall_codecs.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Recall@100 for RaBitQ and TurboQuant across seven embedding datasets and three candidate multipliers.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="RaBitQ vs. TurboQuant – Vector Search Recall">
+<meta name="twitter:description" content="Compare RaBitQ and TurboQuant in ClickHouse. See how candidate count affects recall across photo, web and Hacker News embeddings on samples of about 100,000 items.">
+<meta name="twitter:image" content="https://embeddings.info/social/recall_codecs.jpg">
+<meta name="twitter:image:alt" content="Recall@100 for RaBitQ and TurboQuant across seven embedding datasets and three candidate multipliers.">
 <style>
   body { background:#111; color:#ddd; font:16px system-ui,-apple-system,sans-serif; margin:0; padding:1em 1.2em; }
   a { color:#ff0; }
@@ -34,7 +53,7 @@
   .warn { color:#ff7043; font-size:13px; margin-top:.8em; }
 </style></head><body>
 <h1>Quantized codec recall &mdash; RaBitQ vs TurboQuant</h1>
-<div class=sub><a href="index.html">&#8592; Embeddings Explorer</a> &middot; <a href="recall.html">QBit recall &#8599;</a><br>
+<div class=sub><a href="./">&#8592; Embeddings Explorer</a> &middot; <a href="recall.html">QBit recall &#8599;</a> &middot; <a href="recall_ivf.html">IVF recall &#8599;</a><br>
 Brute-force two-stage search over an <code>Array(BFloat16) CODEC(Quantized(&hellip;))</code> column: scan the
 quantized codes, keep k&nbsp;&times;&nbsp;multiplier candidates, then rescore those against the full-precision
 vectors. Measured against exact-cosine ground truth on a ~100k-row pool (deduplicated by vector), 100 random

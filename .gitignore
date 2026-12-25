@@ -6,6 +6,10 @@ clickhouse-*
 *.jpg
 *.bin
 *.txt
+!/robots.txt
+!/favicon.png
+!/social/*.jpg
+__pycache__/
 data/
 ann_done/
 thumb*_done/
